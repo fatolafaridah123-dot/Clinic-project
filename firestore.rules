@@ -1,0 +1,123 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitives ---
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isAdmin() { return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // --- User Rules ---
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.uid is string && data.uid.size() <= 128 &&
+               data.email is string && data.email.size() <= 128 &&
+               data.role in ['student', 'staff'] &&
+               data.createdAt == request.time;
+      }
+      
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin(); // Only admins can browse all users
+      
+      allow create: if isSignedIn() && isOwner(userId) && isValidUser(incoming()) && incoming().role == 'student';
+      allow update: if isSignedIn() && isOwner(userId) && 
+                    incoming().role == existing().role && // Prevent role change
+                    incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'matricNumber', 'department', 'phoneNumber']);
+    }
+
+    // --- Complaint Rules ---
+    match /complaints/{complaintId} {
+      function isValidComplaint(data) {
+        return data.studentUid is string && data.studentUid.size() <= 128 &&
+               data.studentName is string && data.studentName.size() <= 200 &&
+               data.matricNumber is string && data.matricNumber.size() <= 50 &&
+               data.symptoms is string && data.symptoms.size() <= 1000 &&
+               data.description is string && data.description.size() <= 5000 &&
+               data.priority in ['low', 'medium', 'high', 'emergency'] &&
+               data.status in ['pending', 'reviewed', 'resolved'] &&
+               (data.createdAt == request.time || data.createdAt is timestamp) &&
+               (data.updatedAt == request.time || data.updatedAt is timestamp);
+      }
+
+      allow get: if isSignedIn() && (isOwner(existing().studentUid) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.studentUid == request.auth.uid || isAdmin());
+      
+      allow create: if isSignedIn() && isValidId(complaintId) && isValidComplaint(incoming()) && isOwner(incoming().studentUid) && incoming().status == 'pending';
+      allow update: if isSignedIn() && (
+        (isAdmin() && isValidComplaint(incoming())) ||
+        (isOwner(existing().studentUid) && incoming().status == existing().status && incoming().diff(existing()).affectedKeys().hasOnly(['symptoms', 'description', 'imageUrl', 'updatedAt']))
+      );
+      allow delete: if isAdmin();
+    }
+
+    // --- Drug Request Rules ---
+    match /drugRequests/{requestId} {
+      function isValidDrugRequest(data) {
+        return data.studentUid is string && data.studentUid.size() <= 128 &&
+               data.studentName is string && data.studentName.size() <= 200 &&
+               data.medicationName is string && data.medicationName.size() <= 200 &&
+               data.reason is string && data.reason.size() <= 1000 &&
+               data.status in ['pending', 'approved', 'rejected', 'collected'] &&
+               (data.createdAt == request.time || data.createdAt is timestamp) &&
+               (data.updatedAt == request.time || data.updatedAt is timestamp);
+      }
+
+      allow get: if isSignedIn() && (isOwner(existing().studentUid) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.studentUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() && isValidId(requestId) && isValidDrugRequest(incoming()) && isOwner(incoming().studentUid) && incoming().status == 'pending';
+      allow update: if isSignedIn() && (
+        (isAdmin() && isValidDrugRequest(incoming())) ||
+        (isOwner(existing().studentUid) && incoming().status == existing().status && incoming().diff(existing()).affectedKeys().hasOnly(['medicationName', 'reason']))
+      );
+    }
+
+    // --- Appointment Rules ---
+    match /appointments/{appointmentId} {
+      function isValidAppointment(data) {
+        return data.studentUid is string && data.studentUid.size() <= 128 &&
+               data.status in ['scheduled', 'completed', 'cancelled'] &&
+               data.createdAt == request.time;
+      }
+
+      allow get: if isSignedIn() && (isOwner(existing().studentUid) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.studentUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() && isValidId(appointmentId) && isValidAppointment(incoming()) && isOwner(incoming().studentUid);
+      allow update: if isSignedIn() && (
+        (isAdmin() && isValidAppointment(incoming())) ||
+        (isOwner(existing().studentUid) && incoming().diff(existing()).affectedKeys().hasOnly(['status']) && incoming().status == 'cancelled')
+      );
+    }
+
+    // --- Notification Rules ---
+    match /notifications/{notificationId} {
+      function isValidNotification(data) {
+        return data.type in ['complaint', 'appointment', 'drugRequest'] &&
+               data.message is string && data.message.size() <= 1000 &&
+               data.read is bool &&
+               data.createdAt == request.time;
+      }
+
+      allow read: if isAdmin();
+      allow create: if isSignedIn() && isValidNotification(incoming());
+      allow update: if isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isAdmin();
+    }
+
+    // --- Admin Collection Rules (Read-Only access for discovery) ---
+    match /admins/{adminUid} {
+      allow read: if isSignedIn();
+      allow write: if false; // Only manageable via console
+    }
+  }
+}

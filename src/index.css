@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", sans-serif;
+
+  --color-primary: #0f172a; /* Midnight Blue */
+  --color-primary-container: #1e293b;
+  --color-secondary: #f43f5e; /* Rose/Red accent */
+  --color-secondary-container: #4c0519;
+  --color-tertiary: #38bdf8; /* Sky Blue */
+  --color-error: #ef4444;
+  
+  --color-surface: #020617; /* Deepest Navy */
+  --color-surface-container: #0f172a;
+  --color-surface-container-low: #020617;
+  --color-surface-container-highest: #1e293b;
+  
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2.5rem;
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-slate-200 font-sans antialiased;
+  }
+  
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight font-black;
+  }
+}
+
+.glass-card {
+  @apply bg-slate-900/40 backdrop-blur-xl border border-white/5;
+}
+
+.stats-card {
+  @apply bg-slate-900/60 rounded-2xl shadow-2xl border border-white/5 transition-all duration-300 hover:shadow-primary/20 hover:-translate-y-1;
+}
+
+.pulse-primary {
+  @apply relative;
+}
+
+.pulse-primary::after {
+  content: "";
+  @apply absolute inset-0 rounded-full bg-primary/20 animate-ping;
+}

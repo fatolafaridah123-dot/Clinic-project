@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "User profile for students and staff.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["student", "staff", "admin"] },
+        "matricNumber": { "type": "string" },
+        "department": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "complaint": {
+      "title": "Complaint",
+      "description": "Health issue reported by a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentUid": { "type": "string" },
+        "studentName": { "type": "string" },
+        "matricNumber": { "type": "string" },
+        "symptoms": { "type": "string" },
+        "description": { "type": "string" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "emergency"] },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "resolved"] },
+        "adminNotes": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "symptoms", "priority", "status", "createdAt"]
+    },
+    "drugRequest": {
+      "title": "Drug Request",
+      "description": "Online request for medication.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentUid": { "type": "string" },
+        "studentName": { "type": "string" },
+        "matricNumber": { "type": "string" },
+        "medicationName": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "collected"] },
+        "adminNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "medicationName", "status", "createdAt"]
+    },
+    "appointment": {
+      "title": "Appointment",
+      "description": "Scheduled medical visit.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentUid": { "type": "string" },
+        "studentName": { "type": "string" },
+        "matricNumber": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "time": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["scheduled", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "date", "time", "status", "createdAt"]
+    },
+    "notification": {
+      "title": "Notification",
+      "description": "Alert for staff/doctors about new student activity.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["complaint", "appointment", "drugRequest"] },
+        "message": { "type": "string" },
+        "linkId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "User profile data."
+    },
+    "/complaints/{complaintId}": {
+      "schema": "complaint",
+      "description": "Student health complaints."
+    },
+    "/drugRequests/{requestId}": {
+      "schema": "drugRequest",
+      "description": "Medication requests."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": "appointment",
+      "description": "Scheduled health visits."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "notification",
+      "description": "System-wide notifications for staff."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "type": "object",
+        "properties": { "uid": { "type": "string" }, "email": { "type": "string" } }
+      },
+      "description": "Admin allowlist for staff roles."
+    }
+  }
+}
