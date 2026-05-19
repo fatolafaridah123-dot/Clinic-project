@@ -83,8 +83,19 @@ export const AIAssistant = () => {
 
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
+    const handlePrefill = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent.detail && customEvent.detail.message) {
+        setInput(customEvent.detail.message);
+        setIsOpen(true);
+      }
+    };
     window.addEventListener('open-ai-assistant', handleOpen);
-    return () => window.removeEventListener('open-ai-assistant', handleOpen);
+    window.addEventListener('open-ai-assistant-prefill', handlePrefill as EventListener);
+    return () => {
+      window.removeEventListener('open-ai-assistant', handleOpen);
+      window.removeEventListener('open-ai-assistant-prefill', handlePrefill as EventListener);
+    };
   }, []);
 
   const MAX_CONTEXT_CHARS = 12000; // Approximately 3000 tokens

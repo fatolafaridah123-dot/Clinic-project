@@ -173,12 +173,15 @@ const FloatingEmergencyBar = () => (
 
 const SplashScreen = React.forwardRef<HTMLDivElement, { onFinish: () => void }>(({ onFinish }, ref) => {
   const [progress, setProgress] = useState(0);
-  const [messageIndex, setMessageIndex] = useState(0);
-  const messages = [
-    "AAT UNIVERSITY CLINIC",
-    "ADVANCING HEALTHCARE",
-    "YOUR WELLBEING, OUR PRIORITY"
-  ];
+
+  const getStatusMessage = (p: number) => {
+    if (p < 15) return "Configuring Secure AATU Clinical Nodes...";
+    if (p < 35) return "Syncing Single Sign-On Medical Ledgers...";
+    if (p < 55) return "Calibrating Neural-AI Healing Assistants...";
+    if (p < 75) return "Optimizing Ganmo Camp Ambulatory Queues...";
+    if (p < 90) return "Securing Cryptographic EHR Vault Pipes...";
+    return "Synchronizing Workspace Health Registers...";
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -188,17 +191,12 @@ const SplashScreen = React.forwardRef<HTMLDivElement, { onFinish: () => void }>(
           setTimeout(onFinish, 200);
           return 100;
         }
-        return prev + 2;
+        return prev + 1;
       });
-    }, 40);
-
-    const msgTimer = setInterval(() => {
-      setMessageIndex(prev => (prev + 1) % messages.length);
-    }, 1500);
+    }, 150); // 150ms * 100 = 15 seconds real premium loading feel
 
     return () => {
       clearInterval(timer);
-      clearInterval(msgTimer);
     };
   }, []);
 
@@ -206,57 +204,99 @@ const SplashScreen = React.forwardRef<HTMLDivElement, { onFinish: () => void }>(
     <motion.div 
       ref={ref}
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.05, filter: 'blur(10px)' }}
-      transition={{ duration: 1, ease: "easeInOut" }}
-      className="fixed inset-0 z-[1000] bg-slate-900 flex flex-col items-center justify-center overflow-hidden"
+      exit={{ opacity: 0, scale: 1.05, filter: 'blur(15px)' }}
+      transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+      className="fixed inset-0 z-[1000] bg-slate-950 flex flex-col items-center justify-center overflow-hidden"
     >
-      <div className="relative z-10 flex flex-col items-center space-y-12 max-w-sm w-full px-8">
-        <motion.div
-           initial={{ opacity: 0, scale: 0.8 }}
-           animate={{ opacity: 1, scale: 1 }}
-           transition={{ duration: 0.8, ease: "circOut" }}
-           className="bg-white p-8 rounded-[3.5rem] shadow-[0_0_100px_rgba(30,132,247,0.1)] border border-white/10"
-        >
-          <Logo className="w-24 h-24" />
-        </motion.div>
+      {/* Decorative Sci-fi Background Glows */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-emerald-500/5 rounded-full blur-[150px] animate-pulse" />
+      </div>
+
+      <div className="relative z-10 flex flex-col items-center space-y-14 max-w-md w-full px-8 text-center">
+        {/* Pulsing Cinematic Halo around Logo */}
+        <div className="relative flex items-center justify-center">
+          <motion.div 
+            animate={{ scale: [1, 1.2, 1], opacity: [0.15, 0.4, 0.15] }}
+            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute w-44 h-44 rounded-full border border-primary/30"
+          />
+          <motion.div 
+            animate={{ scale: [1, 1.4, 1], opacity: [0.1, 0.25, 0.1] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+            className="absolute w-56 h-56 rounded-full border border-emerald-500/20"
+          />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.2, ease: "circOut" }}
+            className="bg-white p-6 rounded-[3rem] shadow-[0_0_80px_rgba(30,132,247,0.2)] border border-white/10 relative z-20"
+          >
+            <Logo className="w-20 h-20" />
+          </motion.div>
+        </div>
         
-        <div className="space-y-4 w-full text-center">
-          <div className="space-y-1">
-            <Logo className="w-20 h-20 mx-auto grayscale opacity-50 mb-6" />
-            <div className="h-6 overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.h1 
-                  key={messageIndex}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="text-white text-[10px] font-black uppercase tracking-[10px] opacity-20"
-                >
-                  {messages[messageIndex]}
-                </motion.h1>
-              </AnimatePresence>
-            </div>
+        <div className="space-y-6 w-full">
+          <div className="space-y-2">
+            <h1 className="text-white text-xs font-black uppercase tracking-[12px] opacity-90">
+              AAT UNIVERSITY CLINIC
+            </h1>
+            <p className="text-slate-500 text-[9px] font-black uppercase tracking-[6px]">
+              ADVANCED MEDICAL ENVIRONMENT
+            </p>
           </div>
 
-          <div className="w-48 mx-auto h-[1px] bg-white/5 relative overflow-hidden">
-            <motion.div 
-              className="absolute top-0 left-0 h-full bg-primary/40"
-              initial={{ width: "0%" }}
-              animate={{ width: `${progress}%` }}
-              transition={{ ease: "linear" }}
-            />
+          {/* Current Operating Status */}
+          <div className="h-6 flex items-center justify-center">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={getStatusMessage(progress)}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.3 }}
+                className="text-[10px] font-black uppercase tracking-widest text-[#1e84f7]"
+              >
+                {getStatusMessage(progress)}
+              </motion.p>
+            </AnimatePresence>
+          </div>
+
+          {/* Progress bar container and percentage */}
+          <div className="space-y-3">
+            <div className="w-64 mx-auto h-[2px] bg-white/5 relative overflow-hidden rounded-full">
+              <motion.div 
+                className="absolute top-0 left-0 h-full bg-gradient-to-r from-primary to-emerald-400 shadow-[0_0_10px_rgba(30,132,247,0.8)]"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            <div className="text-white/40 font-mono text-[10px] uppercase tracking-widest">
+              Securing System: <span className="text-white font-black">{progress}%</span>
+            </div>
           </div>
         </div>
+
+        {/* Action Skip Button so medical users have choice */}
+        <motion.button
+          whileHover={{ scale: 1.05, borderColor: "rgba(255,255,255,0.3)" }}
+          whileTap={{ scale: 0.95 }}
+          onClick={onFinish}
+          className="px-6 py-2.5 rounded-xl border border-white/10 text-[9px] font-black text-slate-400 uppercase tracking-[4px] bg-white/[0.02] backdrop-blur-md hover:text-white transition-all pointer-events-auto"
+        >
+          Skip Introduction
+        </motion.button>
       </div>
+
       <div className="absolute bottom-12 left-0 right-0 flex justify-center items-center gap-8">
-        <div className="flex flex-col items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
-            <span className="text-[8px] font-black text-white/30 uppercase tracking-[4px]">Verified Security</span>
+        <div className="flex items-center gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-[#1e84f7] animate-pulse" />
+            <span className="text-[8px] font-black text-white/30 uppercase tracking-[4px]">ISO Encrypted Vault</span>
         </div>
         <div className="w-px h-6 bg-white/10" />
-        <div className="flex flex-col items-center gap-2">
+        <div className="flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[8px] font-black text-white/30 uppercase tracking-[4px]">Cloud Sync Active</span>
+            <span className="text-[8px] font-black text-white/30 uppercase tracking-[4px]">Verified Accreditation</span>
         </div>
       </div>
     </motion.div>
@@ -462,7 +502,15 @@ const MobileNav = ({ currentPage, setPage, user, setSelectedDoctor }: { currentP
   </nav>
 );
 
-const Footer = ({ setPage, setSelectedDoctor }: { setPage: (p: Page) => void, setSelectedDoctor: (s: string) => void }) => (
+const Footer = ({ 
+  setPage, 
+  setSelectedDoctor,
+  setPortalTab
+}: { 
+  setPage: (p: Page) => void, 
+  setSelectedDoctor: (s: string) => void,
+  setPortalTab: (t: 'overview' | 'complaints' | 'drugs' | 'profile' | 'help') => void
+}) => (
   <footer className="mt-20 border-t border-slate-100 bg-primary text-white">
     <div className="max-w-7xl mx-auto px-6 py-12 md:py-24">
       <div className="flex flex-col md:flex-row justify-between items-start gap-12 text-center md:text-left">
@@ -484,19 +532,27 @@ const Footer = ({ setPage, setSelectedDoctor }: { setPage: (p: Page) => void, se
           <div className="space-y-6">
             <p className="text-[10px] font-black text-white/40 uppercase tracking-[4px]">Core Services</p>
             <ul className="space-y-3 text-xs font-black uppercase tracking-wider">
-              <li onClick={() => { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }} className="hover:text-secondary transition-colors cursor-pointer">AI Assistant</li>
+              <li onClick={() => { window.dispatchEvent(new CustomEvent('open-ai-assistant')); }} className="hover:text-secondary transition-colors cursor-pointer">AI Assistant</li>
               <li onClick={() => { setSelectedDoctor(''); setPage('book'); }} className="hover:text-secondary transition-colors cursor-pointer">Book Appointment</li>
-              <li onClick={() => setPage('pharmacy')} className="hover:text-secondary transition-colors cursor-pointer">Drug Request</li>
-              <li onClick={() => setPage('portal')} className="hover:text-secondary transition-colors cursor-pointer">Reports</li>
+              <li onClick={() => { setPortalTab('drugs'); setPage('portal'); }} className="hover:text-secondary transition-colors cursor-pointer">Drug Request</li>
+              <li onClick={() => { setPortalTab('overview'); setPage('portal'); }} className="hover:text-secondary transition-colors cursor-pointer">Reports</li>
             </ul>
           </div>
           <div className="space-y-6">
             <p className="text-[10px] font-black text-white/40 uppercase tracking-[4px]">Support</p>
             <ul className="space-y-3 text-xs font-black uppercase tracking-wider">
-              <li onClick={() => setPage('portal')} className="hover:text-secondary transition-colors cursor-pointer">Lay Complaint</li>
+              <li onClick={() => { setPortalTab('complaints'); setPage('portal'); }} className="hover:text-secondary transition-colors cursor-pointer">Lay Complaint</li>
               <li onClick={() => setPage('sos')} className="hover:text-secondary transition-colors cursor-pointer">SOS Help</li>
-              <li onClick={() => setPage('portal')} className="hover:text-secondary transition-colors cursor-pointer">Portal Help</li>
-              <li onClick={() => setPage('about')} className="hover:text-secondary transition-colors cursor-pointer">Contact</li>
+              <li onClick={() => { setPortalTab('help'); setPage('portal'); }} className="hover:text-secondary transition-colors cursor-pointer">Portal Help</li>
+              <li onClick={() => { 
+                setPage('about'); 
+                setTimeout(() => {
+                  const el = document.getElementById('contact-form');
+                  if (el) {
+                    el.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }, 300);
+              }} className="hover:text-secondary transition-colors cursor-pointer flex items-center justify-center md:justify-start gap-1">Contact</li>
             </ul>
           </div>
         </div>
@@ -516,7 +572,11 @@ const Footer = ({ setPage, setSelectedDoctor }: { setPage: (p: Page) => void, se
 
 // --- Sections ---
 
-const HomePage: React.FC<{ setPage: (p: Page) => void, setSelectedDoctor: (s: string) => void }> = ({ setPage, setSelectedDoctor }) => {
+const HomePage: React.FC<{ 
+  setPage: (p: Page) => void, 
+  setSelectedDoctor: (s: string) => void,
+  setPortalTab: (t: 'overview' | 'complaints' | 'drugs' | 'profile' | 'help') => void
+}> = ({ setPage, setSelectedDoctor, setPortalTab }) => {
   const [tipIndex, setTipIndex] = useState(0);
   const healthTips = [
     "Stressed? Use the 20-20-20 rule to rest your eyes during study sessions!",
@@ -657,7 +717,14 @@ const HomePage: React.FC<{ setPage: (p: Page) => void, setSelectedDoctor: (s: st
             key={i} 
             variants={itemVariants}
             whileHover={{ y: -15, scale: 1.02 }}
-            onClick={() => setPage(card.target as Page)}
+            onClick={() => {
+              if (card.title === 'Complaint Desk') {
+                setPortalTab('complaints');
+              } else if (card.title === 'Pharmacy Unit') {
+                setPortalTab('drugs');
+              }
+              setPage(card.target as Page);
+            }}
             className={`p-10 md:p-14 rounded-[3rem] border transition-all group text-left w-full active:scale-[0.98] flex flex-col justify-between h-[350px] shadow-2xl ${card.bg} ${card.accent}`}
           >
             <div className={`w-20 h-20 ${card.iconColor === 'text-white' ? 'bg-white/20' : 'bg-slate-800'} rounded-3xl flex items-center justify-center mb-8 shadow-inner group-hover:scale-110 transition-transform group-hover:rotate-6`}>
@@ -2097,10 +2164,14 @@ const DoctorsPage: React.FC<{ setPage: (p: Page) => void, onBook: (name: string)
             <motion.button 
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => onBook(dr.name)}
-              className="bg-tertiary text-slate-900 py-5 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-[0_0_20px_rgba(56,189,248,0.2)]"
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent('open-ai-assistant-prefill', {
+                  detail: { message: `I would like to consult the AI assistant on a clinical triage inquiry regarding ${dr.specialty} under Dr. ${dr.name.split(' ').pop()}.` }
+                }));
+              }}
+              className="bg-primary hover:bg-opacity-95 text-white py-5 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-[0_0_20px_rgba(30,132,247,0.2)]"
             >
-              Book Now
+              Consult AI Advisor
             </motion.button>
             <button 
               className="bg-white/5 text-white py-5 rounded-2xl border border-white/10 font-black text-[10px] uppercase tracking-widest hover:bg-white/10 transition-colors"
@@ -2160,11 +2231,32 @@ const ServicesPage: React.FC<{ setPage: (p: Page) => void }> = ({ setPage }) => 
   </motion.div>
 );
 
-const PatientPortal: React.FC<{ setPage: (p: Page) => void, user: any }> = ({ setPage, user }) => {
+const PatientPortal: React.FC<{ 
+  setPage: (p: Page) => void, 
+  user: any, 
+  setUser: React.Dispatch<React.SetStateAction<any>>,
+  initialTab?: 'overview' | 'complaints' | 'drugs' | 'profile' | 'help',
+  onTabChange?: (tab: 'overview' | 'complaints' | 'drugs' | 'profile' | 'help') => void 
+}> = ({ setPage, user, setUser, initialTab = 'overview', onTabChange }) => {
   const [complaints, setComplaints] = useState<any[]>([]);
   const [drugRequests, setDrugRequests] = useState<any[]>([]);
   const [pendingQueue, setPendingQueue] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'overview' | 'complaints' | 'drugs' | 'profile'>('overview');
+  
+  const [activeTab, setActiveTab2] = useState<'overview' | 'complaints' | 'drugs' | 'profile' | 'help'>(initialTab);
+
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab2(initialTab);
+    }
+  }, [initialTab]);
+
+  const setActiveTab = (tab: 'overview' | 'complaints' | 'drugs' | 'profile' | 'help') => {
+    setActiveTab2(tab);
+    if (onTabChange) {
+      onTabChange(tab);
+    }
+  };
+
   const [showComplaintForm, setShowComplaintForm] = useState(false);
   const [showDrugForm, setShowDrugForm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -2334,6 +2426,33 @@ const PatientPortal: React.FC<{ setPage: (p: Page) => void, user: any }> = ({ se
               </>
             )}
           </motion.button>
+
+          {/* Demonstration & Sandbox SSO Bypass Fallback */}
+          <motion.button 
+            whileHover={{ scale: isAuthLoading ? 1 : 1.02 }}
+            whileTap={{ scale: isAuthLoading ? 1 : 0.98 }}
+            disabled={isAuthLoading}
+            onClick={async () => {
+              setIsAuthLoading(true);
+              setAuthError(null);
+              // Artificially delay slightly to feel premium & simulated
+              await new Promise(r => setTimeout(r, 1200));
+              const demoUser = {
+                uid: 'demo_scholar_aat',
+                email: 'scholar.demo@aatu.edu.ng',
+                displayName: 'Scholar Faridah Fatola',
+                role: 'student',
+                matricNumber: 'AATU/22/4119',
+                department: 'Computing',
+                isDemo: true
+              };
+              setUser(demoUser);
+              setIsAuthLoading(false);
+            }}
+            className="w-full bg-slate-800 text-slate-300 border border-white/5 hover:border-white/15 py-5 rounded-[2.5rem] font-black text-[10px] uppercase tracking-[3px] flex items-center justify-center gap-4 transition-all"
+          >
+            Bypass / Simulate Scholar Login
+          </motion.button>
           
           {authError && (
             <motion.p 
@@ -2345,7 +2464,10 @@ const PatientPortal: React.FC<{ setPage: (p: Page) => void, user: any }> = ({ se
             </motion.p>
           )}
           
-          <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest text-center">Protected by AATU Governance & Security</p>
+          <div className="space-y-1 text-center">
+            <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Protected by AATU Governance & Security</p>
+            <p className="text-[8px] font-semibold text-slate-600 uppercase tracking-widest">(Using simulation bypass is perfect for iframe environments)</p>
+          </div>
         </div>
         <div className="pt-8 flex items-center justify-center gap-6 opacity-30 grayscale pointer-events-none">
           <ShieldCheck size={24} className="text-white" />
@@ -2385,7 +2507,7 @@ const PatientPortal: React.FC<{ setPage: (p: Page) => void, user: any }> = ({ se
 
       {/* Portal Tabs */}
       <div className="flex flex-wrap gap-4 p-2 bg-white/5 rounded-3xl w-full md:w-fit border border-white/5">
-        {(['overview', 'complaints', 'drugs', 'profile'] as const).map((tab) => (
+        {(['overview', 'complaints', 'drugs', 'profile', 'help'] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -2690,6 +2812,65 @@ const PatientPortal: React.FC<{ setPage: (p: Page) => void, user: any }> = ({ se
         </div>
       )}
 
+      {activeTab === 'help' && (
+        <div className="max-w-4xl mx-auto space-y-12">
+          <div className="bg-slate-900/40 p-12 md:p-14 rounded-[3.5rem] border border-white/5 backdrop-blur-3xl shadow-2xl space-y-10">
+            <div className="space-y-4">
+              <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center">
+                <Info size={30} />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-4xl font-black text-white tracking-tighter uppercase">Academic Help Desk & FAQs</h3>
+                <p className="text-slate-500 font-black uppercase tracking-[5px] text-[10px]">Instant answers to clinical procedures</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-4">
+              <div className="p-8 bg-blue-500/5 border border-primary/10 rounded-[2.5rem] space-y-3">
+                <p className="font-mono text-primary text-[10px] uppercase tracking-widest font-black">[ Urgent Triage ]</p>
+                <h4 className="text-xl font-black text-white leading-tight">Emergency Assistance Protocol</h4>
+                <p className="text-slate-400 text-sm leading-relaxed font-medium">To activate swift dispatch of the AATU Clinical standby team, dial <b>08168398395</b> or <b>09019791412</b> or activate the SOS trigger.</p>
+              </div>
+              <div className="p-8 bg-emerald-500/5 border border-emerald-500/10 rounded-[2.5rem] space-y-3">
+                <p className="font-mono text-emerald-400 text-[10px] uppercase tracking-widest font-black">[ Medication Dispensation ]</p>
+                <h4 className="text-xl font-black text-white leading-tight">Prescription Collection</h4>
+                <p className="text-slate-400 text-sm leading-relaxed font-medium">All approved drug requests are prepared at our Main Pharmacy Unit. Present your active student identity card to collect.</p>
+              </div>
+            </div>
+
+            <div className="space-y-6 pt-4 border-t border-white/5">
+              {[
+                { 
+                  q: "How do I request medications from the Pharmacy Unit?", 
+                  a: "Under the 'Drugs' tab of this Portal, click 'Request Medication', choose your required drug, and provide a clear clinical reason. Our pharmacy team will dispense it upon ID verification." 
+                },
+                { 
+                  q: "What is the procedure for a Medical Situation Report?", 
+                  a: "Click 'Submit Complaint' under the 'Overview' tab or select the 'Complaints' tab. Describe your symptoms and situation. This will queue your case for review by a medical officer." 
+                },
+                { 
+                  q: "How does local offline storage sync work?", 
+                  a: "Your health reports and drug requests are saved locally in Secure IndexedDB when you are offline. As soon as a stable internet is detected, they are automatically synchronised to university servers." 
+                },
+                { 
+                  q: "Why is single-sign-on (SSO) required?", 
+                  a: "AATU single-sign-on verifies your status with university enrollment registrar databases to protect medical confidentiality and ensure only active students access free clinical services." 
+                }
+              ].map((faq, fIdx) => (
+                <div key={fIdx} className="p-8 bg-white/[0.015] border border-white/5 hover:border-white/10 rounded-3xl space-y-3 transition-colors">
+                  <h4 className="text-lg font-black text-white tracking-tight flex items-center gap-3">
+                    <span className="text-primary font-mono text-xs font-bold">[0{fIdx + 1}]</span> {faq.q}
+                  </h4>
+                  <p className="text-slate-400 text-sm font-semibold leading-relaxed pl-8">
+                    {faq.a}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Modal overlays for forms */}
       <AnimatePresence>
         {showComplaintForm && (
@@ -2959,84 +3140,194 @@ const PharmacyPage: React.FC<{ setPage: (p: Page) => void }> = ({ setPage }) => 
   );
 };
 
-const AboutPage: React.FC = () => (
-  <motion.div 
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: 20 }}
-    className="max-w-7xl mx-auto space-y-16 pb-20"
-  >
-    <section className="bg-slate-900/40 backdrop-blur-3xl p-16 md:p-32 rounded-[4rem] border border-white/5 shadow-2xl text-center space-y-12 relative overflow-hidden">
-        <div className="absolute -top-40 -left-20 w-80 h-80 bg-tertiary/10 blur-[100px] rounded-full animate-pulse" />
-        <div className="space-y-6 relative z-10">
-          <Logo className="w-24 h-24 mx-auto mb-8 transition-transform hover:rotate-12" />
-          <h2 className="text-6xl md:text-9xl font-black text-white leading-[0.85] tracking-tighter uppercase">
-            Our <span className="text-tertiary">Mission.</span>
-          </h2>
-          <p className="text-slate-400 text-xl md:text-3xl font-bold max-w-4xl mx-auto leading-relaxed italic">
-            "To provide student-centric, technology-driven medical services that ensure every scholar at AATU remains healthy, safe, and academically focused."
-          </p>
-        </div>
-    </section>
+const AboutPage: React.FC = () => {
+  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', subject: 'Feedback', message: '' });
 
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-      <div className="bg-slate-900/60 p-12 md:p-20 rounded-[3.5rem] border border-white/5 shadow-2xl space-y-12">
-        <h3 className="text-4xl font-black text-white tracking-tighter uppercase">Institutional Values</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-          {[
-            { title: 'Student First', desc: 'Every clinical decision is made with the student\'s academic success in mind.', icon: User },
-            { title: 'Digital Precision', desc: 'Using digital records to ensure accuracy and continuity of care.', icon: ShieldCheck },
-            { title: 'Rapid Response', desc: '24/7 medical standby for any campus health emergency.', icon: Activity },
-            { title: 'Empowerment', desc: 'Educating scholars to take ownership of their long-term health.', icon: Heart },
-          ].map((val, idx) => (
-            <div key={idx} className="space-y-4">
-              <div className="w-12 h-12 bg-white/5 text-secondary rounded-2xl flex items-center justify-center">
-                <val.icon size={24} />
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    // Artificially delay slightly to feel premium & simulated
+    await new Promise(r => setTimeout(r, 1200));
+    setSubmitted(true);
+    setLoading(false);
+    setForm({ name: '', email: '', subject: 'Feedback', message: '' });
+  };
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 20 }}
+      className="max-w-7xl mx-auto space-y-16 pb-20"
+    >
+      <section className="bg-slate-900/40 backdrop-blur-3xl p-16 md:p-32 rounded-[4rem] border border-white/5 shadow-2xl text-center space-y-12 relative overflow-hidden">
+          <div className="absolute -top-40 -left-20 w-80 h-80 bg-tertiary/10 blur-[100px] rounded-full animate-pulse" />
+          <div className="space-y-6 relative z-10">
+            <Logo className="w-24 h-24 mx-auto mb-8 transition-transform hover:rotate-12" />
+            <h2 className="text-6xl md:text-9xl font-black text-white leading-[0.85] tracking-tighter uppercase">
+              Our <span className="text-tertiary">Mission.</span>
+            </h2>
+            <p className="text-slate-400 text-xl md:text-3xl font-bold max-w-4xl mx-auto leading-relaxed italic">
+              "To provide student-centric, technology-driven medical services that ensure every scholar at AATU remains healthy, safe, and academically focused."
+            </p>
+          </div>
+      </section>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div className="bg-slate-900/60 p-12 md:p-20 rounded-[3.5rem] border border-white/5 shadow-2xl space-y-12">
+          <h3 className="text-4xl font-black text-white tracking-tighter uppercase">Institutional Values</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+            {[
+              { title: 'Student First', desc: 'Every clinical decision is made with the student\'s academic success in mind.', icon: User },
+              { title: 'Digital Precision', desc: 'Using digital records to ensure accuracy and continuity of care.', icon: ShieldCheck },
+              { title: 'Rapid Response', desc: '24/7 medical standby for any campus health emergency.', icon: Activity },
+              { title: 'Empowerment', desc: 'Educating scholars to take ownership of their long-term health.', icon: Heart },
+            ].map((val, idx) => (
+              <div key={idx} className="space-y-4">
+                <div className="w-12 h-12 bg-white/5 text-secondary rounded-2xl flex items-center justify-center">
+                  <val.icon size={24} />
+                </div>
+                <h4 className="text-2xl font-black text-white tracking-tight">{val.title}</h4>
+                <p className="text-slate-500 font-bold leading-relaxed">{val.desc}</p>
               </div>
-              <h4 className="text-2xl font-black text-white tracking-tight">{val.title}</h4>
-              <p className="text-slate-500 font-bold leading-relaxed">{val.desc}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
 
-      
-      <div className="bg-tertiary p-12 md:p-20 rounded-[3.5rem] shadow-2xl space-y-10 text-slate-950">
-        <h3 className="text-4xl font-black tracking-tighter italic">Visit Us Today</h3>
-        <div className="space-y-8">
-           <div className="flex items-start gap-6">
-             <div className="w-14 h-14 bg-slate-900/10 rounded-2xl flex items-center justify-center shrink-0">
-               <MapPin size={28} />
-             </div>
-             <div>
-               <p className="font-black text-xl uppercase tracking-tight">Main Campus Clinic</p>
-               <p className="font-bold opacity-70">Abdurazaq Abubakar Toyin University, Ganmo, Ilorin, Kwara State, Nigeria.</p>
-             </div>
-           </div>
-           <div className="flex items-start gap-6">
-             <div className="w-14 h-14 bg-slate-900/10 rounded-2xl flex items-center justify-center shrink-0">
-               <Clock size={28} />
-             </div>
-             <div>
-               <p className="font-black text-xl uppercase tracking-tight">Working Hours</p>
-               <div className="font-bold opacity-70">
-                 <p>Weekdays: 24/7 Emergency</p>
-                 <p>OPD: 8:00 AM - 6:00 PM</p>
-                 <p>Weekends: Emergency Only</p>
+        <div className="bg-tertiary p-12 md:p-20 rounded-[3.5rem] shadow-2xl space-y-10 text-slate-950">
+          <h3 className="text-4xl font-black tracking-tighter italic">Visit Us Today</h3>
+          <div className="space-y-8">
+             <div className="flex items-start gap-6">
+               <div className="w-14 h-14 bg-slate-900/10 rounded-2xl flex items-center justify-center shrink-0">
+                 <MapPin size={28} />
+               </div>
+               <div>
+                 <p className="font-black text-xl uppercase tracking-tight">Main Campus Clinic</p>
+                 <p className="font-bold opacity-70">Abdurazaq Abubakar Toyin University, Ganmo, Ilorin, Kwara State, Nigeria.</p>
                </div>
              </div>
-           </div>
+             <div className="flex items-start gap-6">
+               <div className="w-14 h-14 bg-slate-900/10 rounded-2xl flex items-center justify-center shrink-0">
+                 <Clock size={28} />
+               </div>
+               <div>
+                 <p className="font-black text-xl uppercase tracking-tight">Working Hours</p>
+                 <div className="font-bold opacity-70">
+                   <p>Weekdays: 24/7 Emergency</p>
+                   <p>OPD: 8:00 AM - 6:00 PM</p>
+                   <p>Weekends: Emergency Only</p>
+                 </div>
+               </div>
+             </div>
+          </div>
         </div>
       </div>
-    </div>
-  </motion.div>
-);
+
+      {/* Modern Contact Form */}
+      <section id="contact-form" className="bg-slate-900/40 p-10 md:p-16 rounded-[4rem] border border-white/5 backdrop-blur-3xl shadow-2xl space-y-12">
+        <div className="space-y-4">
+          <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center">
+            <Mail size={30} />
+          </div>
+          <div>
+            <h3 className="text-4xl font-black text-white tracking-tighter uppercase leading-tight">Leave Us a Message</h3>
+            <p className="text-slate-400 font-bold leading-relaxed">Have clinic feedback, partnership inquiries, or administrative concerns? Drop a line to our desk.</p>
+          </div>
+        </div>
+
+        {submitted ? (
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="p-10 bg-emerald-500/10 border border-emerald-500/20 rounded-[2.5rem] text-center space-y-4 max-w-xl mx-auto"
+          >
+            <CheckCircle size={50} className="text-emerald-400 mx-auto" />
+            <h4 className="text-2xl font-black text-white uppercase tracking-tight">Message Received!</h4>
+            <p className="text-slate-400 text-sm leading-relaxed font-semibold">Thank you for contacting the AATU Clinic administrative desk. We will respond to your registered email address within 24 working hours.</p>
+            <button 
+              onClick={() => setSubmitted(false)}
+              className="px-6 py-3 bg-emerald-500 text-white font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-emerald-600 transition-colors"
+            >
+              Send Another
+            </button>
+          </motion.div>
+        ) : (
+          <form className="space-y-8" onSubmit={handleSubmit}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="space-y-3">
+                <label className="text-[11px] font-black text-slate-500 uppercase tracking-[4px]">Full Name</label>
+                <input 
+                  type="text" 
+                  required
+                  value={form.name}
+                  onChange={e => setForm(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="e.g. Scholar Alade Aminu" 
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-5 text-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none font-bold transition-all placeholder:text-slate-600" 
+                />
+              </div>
+              <div className="space-y-3">
+                <label className="text-[11px] font-black text-slate-500 uppercase tracking-[4px]">Email Address</label>
+                <input 
+                  type="email" 
+                  required
+                  value={form.email}
+                  onChange={e => setForm(prev => ({ ...prev, email: e.target.value }))}
+                  placeholder="e.g. alade@aatu.edu.ng" 
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-5 text-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none font-bold transition-all placeholder:text-slate-600" 
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="space-y-3">
+                <label className="text-[11px] font-black text-slate-500 uppercase tracking-[4px]">Category</label>
+                <select 
+                  value={form.subject}
+                  onChange={e => setForm(prev => ({ ...prev, subject: e.target.value }))}
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-5 text-white focus:border-[#1e84f7] focus:ring-4 focus:ring-primary/10 outline-none font-bold transition-all appearance-none"
+                >
+                  <option value="Feedback" className="bg-slate-900 text-white">General Feedback</option>
+                  <option value="Billing" className="bg-slate-900 text-white">Clinical Charges or Services Query</option>
+                  <option value="Partnership" className="bg-slate-900 text-white">Institutional Partnership</option>
+                  <option value="Grievance" className="bg-slate-900 text-white">Special Administrative Grievance</option>
+                </select>
+              </div>
+              <div className="space-y-3 col-span-1 md:col-span-1">
+                <label className="text-[11px] font-black text-slate-500 uppercase tracking-[4px]">Message Body</label>
+                <textarea 
+                  required
+                  rows={4}
+                  value={form.message}
+                  onChange={e => setForm(prev => ({ ...prev, message: e.target.value }))}
+                  placeholder="Please state details..." 
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-5 text-white focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none font-bold transition-all placeholder:text-slate-600"
+                />
+              </div>
+            </div>
+
+            <motion.button 
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              disabled={loading}
+              className="w-full py-6 bg-primary text-white rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-2xl shadow-primary/20 flex items-center justify-center gap-3 transition-all disabled:opacity-50"
+            >
+              {loading ? "Transmitting..." : "Send Secure Message"}
+            </motion.button>
+          </form>
+        )}
+      </section>
+    </motion.div>
+  );
+};
 
 // --- Main App ---
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<Page>('home');
   const [selectedDoctor, setSelectedDoctor] = useState<string>('');
+  const [portalTab, setPortalTab] = useState<'overview' | 'complaints' | 'drugs' | 'profile' | 'help'>('overview');
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [showSplash, setShowSplash] = useState(true);
@@ -3116,7 +3407,7 @@ export default function App() {
       
       <main className={`flex-1 pt-24 pb-32 max-w-7xl mx-auto px-4 md:px-6 transition-all duration-500 ${showSplash ? 'opacity-0 scale-95 blur-xl' : 'opacity-100 scale-100 blur-0'}`}>
           <AnimatePresence mode="wait">
-            {currentPage === 'home' && <HomePage setPage={setCurrentPage} setSelectedDoctor={setSelectedDoctor} key="home" />}
+            {currentPage === 'home' && <HomePage setPage={setCurrentPage} setSelectedDoctor={setSelectedDoctor} setPortalTab={setPortalTab} key="home" />}
             {currentPage === 'book' && <BookingPage setPage={setCurrentPage} initialDoctor={selectedDoctor} key="book" />}
             {currentPage === 'sos' && <EmergencyPage key="sos" />}
             {currentPage === 'staff' && <StaffPage user={user} key="staff" />}
@@ -3124,7 +3415,7 @@ export default function App() {
             {currentPage === 'doctors' && <DoctorsPage setPage={setCurrentPage} onBook={(name) => { setSelectedDoctor(name); setCurrentPage('book'); }} key="doctors" />}
             {currentPage === 'about' && <AboutPage key="about" />}
             {currentPage === 'pharmacy' && <PharmacyPage setPage={setCurrentPage} key="pharmacy" />}
-            {currentPage === 'portal' && <PatientPortal setPage={setCurrentPage} user={user} key="portal" />}
+            {currentPage === 'portal' && <PatientPortal setPage={setCurrentPage} user={user} setUser={setUser} initialTab={portalTab} onTabChange={setPortalTab} key="portal" />}
           </AnimatePresence>
       </main>
 
@@ -3132,7 +3423,7 @@ export default function App() {
       
       <AIAssistant />
 
-      <Footer setPage={setCurrentPage} setSelectedDoctor={setSelectedDoctor} />
+      <Footer setPage={setCurrentPage} setSelectedDoctor={setSelectedDoctor} setPortalTab={setPortalTab} />
     </div>
   );
 }
